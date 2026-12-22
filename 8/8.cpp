@@ -4,11 +4,11 @@
  * Name: Laba 8           *
  **************************/
 
+#include <cmath>
+#include <iomanip>
 #include <iostream>
 #include <stdexcept>
 #include <string>
-#include <iomanip>
-#include <cmath>
 
 const int MIN_AGE = 0;
 const int MAX_AGE = 120;
@@ -18,8 +18,6 @@ const int TEEN_AGE_LIMIT = 17;
 const double MIN_PRICE = 1.0;
 const double MAX_PRICE = 10000.0;
 
-/*Parses an integer from a string.
- *Throws invalid_argument if the string contains trailing characters.*/
 int parseInteger(const std::string& text) {
   size_t used = 0;
   int value = std::stoi(text, &used);
@@ -29,9 +27,6 @@ int parseInteger(const std::string& text) {
   return value;
 }
 
-/* Parses a double from a string.
- * Throws invalid_argument if the string contains trailing characters
- * or represents a non-finite number.*/
 double parseDouble(const std::string& text) {
   size_t used = 0;
   double value = std::stod(text, &used);
@@ -44,9 +39,6 @@ double parseDouble(const std::string& text) {
   return value;
 }
 
-/** Calculates the ticket price based on age and base price.
- * Throws out_of_range if age or price is outside the allowed limits.
- * Returns 0.0 for children under 7, half price for ages 7-17, full price otherwise.*/
 double calculateTicketPrice(int age, double basePrice) {
   if (age < MIN_AGE || age > MAX_AGE) {
     throw std::out_of_range("Age must be between 0 and 120");
@@ -65,45 +57,37 @@ double calculateTicketPrice(int age, double basePrice) {
 }
 
 int main() {
-  bool keepRunning = true;
+  try {
+    std::string ageText;
+    std::string priceText;
 
-  while (keepRunning) {
-    try {
-      std::string ageText;
-      std::string priceText;
-
-      std::cout << "Enter age (0-120): ";
-      if (!std::getline(std::cin, ageText)) {
-        throw std::runtime_error("Failed to read age");
-      }
-
-      std::cout << "Enter base price (1-10000): ";
-      if (!std::getline(std::cin, priceText)) {
-        throw std::runtime_error("Failed to read price");
-      }
-
-      int age = parseInteger(ageText);
-      double basePrice = parseDouble(priceText);
-
-      double finalPrice = calculateTicketPrice(age, basePrice);
-
-      std::cout << "Ticket price: " << std::fixed << std::setprecision(2) << finalPrice << " rub." << std::endl;
-
-    } catch (const std::invalid_argument& error) {
-      std::cerr << "Invalid number format: " << error.what() << std::endl;
-    } catch (const std::out_of_range& error) {
-      std::cerr << "Invalid value: " << error.what() << std::endl;
-    } catch (const std::exception& error) {
-      std::cerr << "Operation failed: " << error.what() << std::endl;
+    std::cout << "Enter age: ";
+    if (!std::getline(std::cin, ageText)) {
+      throw std::runtime_error("Failed to read age");
     }
 
-    std::cout << "Do you want to calculate another ticket? (y/n): ";
-    std::string answer;
-    std::getline(std::cin, answer);
-
-    if (answer != "y" && answer != "Y") {
-      keepRunning = false;
+    std::cout << "Enter base price: ";
+    if (!std::getline(std::cin, priceText)) {
+      throw std::runtime_error("Failed to read price");
     }
+
+    int age = parseInteger(ageText);
+    double basePrice = parseDouble(priceText);
+
+    double finalPrice = calculateTicketPrice(age, basePrice);
+
+    std::cout << "Ticket price: " << std::fixed << std::setprecision(2)
+              << finalPrice << " rub." << std::endl;
+
+  } catch (const std::invalid_argument& error) {
+    std::cerr << "Invalid number format: " << error.what() << std::endl;
+    return 1;
+  } catch (const std::out_of_range& error) {
+    std::cerr << "Invalid value: " << error.what() << std::endl;
+    return 1;
+  } catch (const std::exception& error) {
+    std::cerr << "Operation failed: " << error.what() << std::endl;
+    return 1;
   }
 
   return 0;
